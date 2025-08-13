@@ -54,25 +54,25 @@ class PostNotifier extends StateNotifier<PostState> {
         ..fields['upload_preset'] = uploadPreset
         ..files.add(await http.MultipartFile.fromPath('file', image.path));
 
-      print("📤 Uploading image to Cloudinary: ${image.path}");
+      print("Uploading image to Cloudinary: ${image.path}");
 
       final response = await request.send();
 
-      print("🔍 Cloudinary status: ${response.statusCode}");
+      print("Cloudinary status: ${response.statusCode}");
 
       final respStr = await response.stream.bytesToString();
-      print("📦 Cloudinary raw response: $respStr");
+      print("Cloudinary raw response: $respStr");
 
       if (response.statusCode == 200) {
         final jsonResp = jsonDecode(respStr);
-        print("✅ Image uploaded successfully. URL: ${jsonResp['secure_url']}");
+        print("Image uploaded successfully. URL: ${jsonResp['secure_url']}");
         return jsonResp['secure_url'] as String?;
       } else {
         state = state.copyWith(error: 'Failed to upload image to Cloudinary');
         return null;
       }
     } catch (e, stack) {
-      print("🔥 Upload to Cloudinary failed: $e");
+      print("Upload to Cloudinary failed: $e");
       print(stack);
       state = state.copyWith(error: e.toString());
       return null;
@@ -95,7 +95,7 @@ class PostNotifier extends StateNotifier<PostState> {
     try {
       final imageUrl = await _uploadImageToCloudinary(imageFile);
       if (imageUrl == null) {
-        print("❌ Post creation failed: Image upload returned null");
+        print("Post creation failed: Image upload returned null");
         state = state.copyWith(loading: false);
         return false;
       }
@@ -122,12 +122,12 @@ class PostNotifier extends StateNotifier<PostState> {
 
       await postDoc.set(newPost.toMap());
 
-      print("✅ Post created successfully with ID: ${postDoc.id}");
+      print("Post created successfully with ID: ${postDoc.id}");
 
       state = state.copyWith(loading: false);
       return true;
     } catch (e, stack) {
-      print("🔥 Error creating post: $e");
+      print("Error creating post: $e");
       print(stack);
       state = state.copyWith(error: e.toString(), loading: false);
       return false;
